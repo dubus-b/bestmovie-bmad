@@ -33,3 +33,40 @@ declare global {
 if (typeof window !== 'undefined') {
   window.importMetrics = { count: importFailureCount, events: getImportFailures }
 }
+
+const FIRST_DUEL_KEY = 'firstDuelEvents'
+
+export interface FirstDuelEvent {
+  at: string
+  sessionId: string
+}
+
+export function getFirstDuels(): FirstDuelEvent[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(FIRST_DUEL_KEY) ?? '[]')
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+// Une seule fois par session de classement.
+export function recordFirstDuel(sessionId: string): void {
+  const events = getFirstDuels()
+  if (events.some((e) => e.sessionId === sessionId)) return
+  events.push({ at: new Date().toISOString(), sessionId })
+  try {
+    localStorage.setItem(FIRST_DUEL_KEY, JSON.stringify(events))
+  } catch {
+    // ignoré
+  }
+}
+
+declare global {
+  interface Window {
+    duelMetrics?: { count: () => number; events: () => FirstDuelEvent[] }
+  }
+}
+if (typeof window !== 'undefined') {
+  window.duelMetrics = { count: () => getFirstDuels().length, events: getFirstDuels }
+}

@@ -2,6 +2,11 @@ import { useState } from 'react'
 import { ImportError, importCsv, importUrl } from './api'
 import { availableYears, filterByYear, type Film, type Kind } from './films'
 import { recordImportFailure } from './metrics'
+import { budgetFor } from './duel'
+import Setup from './Setup'
+import Duels from './Duels'
+import Ranking from './Ranking'
+import { clearSession, loadSession, newSessionId, saveSession, type Session } from './session'
 
 // Échecs de lecture du profil ou de la liste : ceux-ci comptent et proposent le CSV.
 const READ_FAILURES = new Set(['private', 'not_found', 'unreadable', 'unreachable'])
@@ -15,6 +20,27 @@ export default function App() {
   const [urlFailed, setUrlFailed] = useState(false)
   const [url, setUrl] = useState('')
   const [busy, setBusy] = useState(false)
+  const [session, setSessionState] = useState<Session | null>(() => loadSession())
+
+  function setSession(next: Session | null) {
+    if (next) saveSession(next)
+    else clearSession()
+    setSessionState(next)
+  }
+
+  function startRanking(list: Film[]) {
+    const budget = budgetFor(list.length)
+    setSession({
+      id: newSessionId(),
+      films: list,
+      budget,
+      chosen: budget,
+      duels: [],
+      phase: 'setup',
+      manualOrder: null,
+      moves: [],
+    })
+  }
 
   async function run(task: () => ReturnType<typeof importCsv>, isUrl: boolean) {
     setBusy(true)
@@ -22,6 +48,7 @@ export default function App() {
     setUrlFailed(false)
     try {
       const result = await task()
+      setSession(null)
       setFilms(result.films)
       setKind(result.kind)
       setYear(null)
@@ -39,6 +66,25 @@ export default function App() {
   }
 
   const shown = films ? (kind === 'watched' ? filterByYear(films, year) : films) : []
+
+  if (session) {
+    return (
+      <main>
+        <h1>Classer mes films</h1>
+        {session.phase === 'setup' && (
+          <Setup
+            session={session}
+            onStart={(chosen) => setSession({ ...session, chosen, phase: 'duels' })}
+            onCancel={() => setSession(null)}
+          />
+        )}
+        {session.phase === 'duels' && <Duels session={session} onChange={setSession} />}
+        {session.phase === 'ranking' && (
+          <Ranking session={session} onChange={setSession} onRestart={() => setSession(null)} />
+        )}
+      </main>
+    )
+  }
 
   return (
     <main>
@@ -104,6 +150,11 @@ export default function App() {
                 ))}
               </select>
             </label>
+          )}
+          {shown.length >= 2 ? (
+            <button onClick={() => startRanking(shown)}>Classer ces films</button>
+          ) : (
+            <p>Il faut au moins 2 films pour lancer un classement.</p>
           )}
           {shown.length === 0 ? (
             <p>Aucun film pour cette année.</p>
