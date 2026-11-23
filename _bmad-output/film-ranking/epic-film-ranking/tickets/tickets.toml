@@ -1,0 +1,35 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Importer mes films"
+description = "L'utilisateur arrive avec une liste de films prête à classer, depuis un CSV Letterboxd, un lien de profil ou une liste, avec un filtre d'année. Une personne crée d'abord le token TMDB pour les affiches."
+verify = "Avec chaque source (CSV, lien de profil, liste), la liste des films s'affiche avec leurs affiches ; un lien illisible propose le CSV ; le filtre d'année ne garde que l'année choisie."
+covers = ["R1", "R2", "R3", "R9", "R10"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Jouer les duels"
+description = "L'utilisateur voit le nombre de duels, peut le réduire, enchaîne les duels et obtient son classement complet ou partiel, qu'il corrige à la main."
+verify = "Sur une liste de 20 films, le budget s'affiche et se réduit jusqu'à 5, les duels mènent à un classement, un arrêt anticipé donne un classement partiel et un film déplacé garde son nouveau rang."
+covers = ["R4", "R5", "R6", "R9", "R11"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Exporter en images"
+description = "L'utilisateur télécharge deux images story, une pour son top 10 et une pour son flop 10, et le site est en ligne."
+verify = "Sur le site déployé, un classement de 20 films donne deux images 9:16 (top 10, flop 10) qui reflètent le classement corrigé."
+covers = ["R7", "R9", "R12"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
