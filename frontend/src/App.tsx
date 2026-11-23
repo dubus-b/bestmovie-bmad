@@ -1,0 +1,132 @@
+import { useState } from 'react'
+import { ImportError, importCsv, importUrl } from './api'
+import { availableYears, filterByYear, type Film, type Kind } from './films'
+import { recordImportFailure } from './metrics'
+
+// Échecs de lecture du profil ou de la liste : ceux-ci comptent et proposent le CSV.
+const READ_FAILURES = new Set(['private', 'not_found', 'unreadable', 'unreachable'])
+import './index.css'
+
+export default function App() {
+  const [films, setFilms] = useState<Film[] | null>(null)
+  const [kind, setKind] = useState<Kind>('watched')
+  const [year, setYear] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [urlFailed, setUrlFailed] = useState(false)
+  const [url, setUrl] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function run(task: () => ReturnType<typeof importCsv>, isUrl: boolean) {
+    setBusy(true)
+    setError(null)
+    setUrlFailed(false)
+    try {
+      const result = await task()
+      setFilms(result.films)
+      setKind(result.kind)
+      setYear(null)
+    } catch (e) {
+      const err = e instanceof ImportError ? e : new ImportError('server', 'Import impossible.')
+      setError(err.message)
+      setFilms(null)
+      if (isUrl && READ_FAILURES.has(err.code)) {
+        recordImportFailure(err.code)
+        setUrlFailed(true)
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const shown = films ? (kind === 'watched' ? filterByYear(films, year) : films) : []
+
+  return (
+    <main>
+      <h1>Importer mes films</h1>
+      <section>
+        <label>
+          Fichier CSV Letterboxd
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            disabled={busy}
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              if (file) void run(() => importCsv(file), false)
+              e.target.value = ''
+            }}
+          />
+        </label>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void run(() => importUrl(url.trim()), true)
+          }}
+        >
+          <label>
+            Lien de profil ou de liste Letterboxd
+            <input
+              type="url"
+              value={url}
+              placeholder="https://letterboxd.com/..."
+              onChange={(e) => setUrl(e.target.value)}
+            />
+          </label>
+          <button type="submit" disabled={busy || !url.trim()}>
+            Importer
+          </button>
+        </form>
+      </section>
+      {busy && <p>Import en cours…</p>}
+      {error && (
+        <p role="alert" className="error">
+          {error}
+          {urlFailed && ' Tu peux importer ton export CSV Letterboxd à la place avec le champ ci-dessus.'}
+        </p>
+      )}
+      {films && (
+        <section>
+          <h2>
+            {kind === 'list' ? 'Liste' : 'Films vus'} ({shown.length})
+          </h2>
+          {kind === 'watched' && (
+            <label>
+              Année de sortie
+              <select
+                value={year ?? ''}
+                onChange={(e) => setYear(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">Toutes</option>
+                {availableYears(films).map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {shown.length === 0 ? (
+            <p>Aucun film pour cette année.</p>
+          ) : (
+            <ul className="grid">
+              {shown.map((f, i) => (
+                <li key={`${f.title}-${f.year}-${i}`}>
+                  {f.poster ? (
+                    <img src={f.poster} alt={`Affiche de ${f.title}`} loading="lazy" />
+                  ) : (
+                    <div className="no-poster" role="img" aria-label={`Affiche par défaut de ${f.title}`}>
+                      🎬
+                    </div>
+                  )}
+                  <span>
+                    {f.title} {f.year ? `(${f.year})` : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </main>
+  )
+}
