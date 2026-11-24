@@ -14,6 +14,7 @@ export interface Session {
   phase: Phase
   manualOrder: number[] | null
   moves: number[][]
+  importedAt?: number | null
 }
 
 export function newSessionId(): string {
@@ -59,6 +60,7 @@ function isSession(s: any): s is Session {
     return false
   if (s.manualOrder !== null && !isPermutation(s.manualOrder, n)) return false
   if (!Array.isArray(s.moves) || !s.moves.every((m: unknown) => isPermutation(m, n))) return false
+  if (s.importedAt !== undefined && s.importedAt !== null && !Number.isFinite(s.importedAt)) return false
   return true
 }
 

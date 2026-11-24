@@ -6,7 +6,7 @@ parent: epic-film-ranking
 covers: [R7, R9, R12]
 after: [2]
 refined: true
-hitl: false
+hitl: true
 risk: medium
 ---
 
@@ -14,7 +14,7 @@ risk: medium
 
 ## Description
 
-L'utilisateur télécharge deux images story, une pour son top 10 et une pour son flop 10, et le site est mis en ligne.
+L'utilisateur télécharge deux images story, une pour son top 10 et une pour son flop 10, et le site est mis en ligne par une personne sur son serveur Docker, avec les fichiers préparés ici.
 
 ## Requirements
 

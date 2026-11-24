@@ -10,3 +10,6 @@
 - source_plan: `_bmad-output/film-ranking/epic-film-ranking/tickets/story-jouer-les-duels-plan.md`
   summary: Valider budget et nombre de duels choisis à la lecture d'une session stockée.
   evidence: `isSession` n'impose ni `budget === budgetFor(n)` ni `chosen >= minBudget(budget)`.
+- source_plan: `_bmad-output/film-ranking/epic-film-ranking/tickets/story-exporter-en-images-plan.md`
+  summary: Tester le dessin des images (canvas) et rendre le téléchargement robuste si le navigateur bloque deux téléchargements enchaînés.
+  evidence: jsdom ne simule pas le canvas ; le risque de blocage Safari/Chrome après un chargement d'affiches lent n'a pas été vérifié.

@@ -70,3 +70,42 @@ declare global {
 if (typeof window !== 'undefined') {
   window.duelMetrics = { count: () => getFirstDuels().length, events: getFirstDuels }
 }
+
+const EXPORT_KEY = 'exportEvents'
+
+export interface ExportEvent {
+  event?: "export"
+  at: string
+  sessionId: string
+  // Durée import → export en ms ; null si la session n'a pas de date d'import.
+  durationMs: number | null
+  filmCount: number
+}
+
+export function getExports(): ExportEvent[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(EXPORT_KEY) ?? '[]')
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+export function recordExport(sessionId: string, durationMs: number | null, filmCount: number): void {
+  const events = getExports()
+  events.push({ event: 'export', at: new Date().toISOString(), sessionId, durationMs, filmCount })
+  try {
+    localStorage.setItem(EXPORT_KEY, JSON.stringify(events))
+  } catch {
+    // ignoré
+  }
+}
+
+declare global {
+  interface Window {
+    exportMetrics?: { count: () => number; events: () => ExportEvent[] }
+  }
+}
+if (typeof window !== 'undefined') {
+  window.exportMetrics = { count: () => getExports().length, events: getExports }
+}

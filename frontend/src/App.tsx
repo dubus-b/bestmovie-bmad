@@ -39,6 +39,7 @@ export default function App() {
       phase: 'setup',
       manualOrder: null,
       moves: [],
+      importedAt: Date.now(),
     })
   }
 

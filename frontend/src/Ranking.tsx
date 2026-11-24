@@ -14,7 +14,10 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { useState } from 'react'
 import { moveFilm, ranking } from './duel'
+import { download, importDuration, renderImages } from './exportImages'
+import { recordExport } from './metrics'
 import type { Film } from './films'
 import Poster from './Poster'
 import type { Session } from './session'
@@ -55,6 +58,8 @@ export default function Ranking({
   const { films, duels, chosen } = session
   const order = session.manualOrder ?? ranking({ count: films.length, duels })
   const partial = duels.length < chosen
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState(false)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -65,6 +70,21 @@ export default function Ranking({
     const ids = order.map(String)
     const next = moveFilm(order, ids.indexOf(String(active.id)), ids.indexOf(String(over.id)))
     onChange({ ...session, manualOrder: next, moves: [...session.moves, order] })
+  }
+
+  async function exportImages() {
+    setExporting(true)
+    setExportError(false)
+    try {
+      const { top, flop } = await renderImages(films, order)
+      download(top, 'top.png')
+      download(flop, 'flop.png')
+      recordExport(session.id, importDuration(session.importedAt, Date.now()), films.length)
+    } catch {
+      setExportError(true)
+    } finally {
+      setExporting(false)
+    }
   }
 
   function undoMove() {
@@ -86,6 +106,14 @@ export default function Ranking({
       <button onClick={undoMove} disabled={session.moves.length === 0}>
         Annuler le dernier déplacement
       </button>
+      <button onClick={() => void exportImages()} disabled={exporting}>
+        {exporting ? 'Export en cours…' : 'Exporter les images'}
+      </button>
+      {exportError && (
+        <p role="alert" className="error">
+          Export impossible, réessaie.
+        </p>
+      )}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={order.map(String)} strategy={verticalListSortingStrategy}>
           <ol className="ranking">
