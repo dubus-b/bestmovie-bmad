@@ -3,7 +3,7 @@ title: 'Importer mes films'
 type: feature
 ticket: '1'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: 'dc596b8d1e6340ab12e8b38849887f4a825ff511'
 route: full
 route_source: auto

@@ -3,7 +3,7 @@ title: 'Jouer les duels'
 type: feature
 ticket: '2'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: 'b276d04db7b7cb19910a86c6ac8b9fea040a9d26'
 route: full
 route_source: auto

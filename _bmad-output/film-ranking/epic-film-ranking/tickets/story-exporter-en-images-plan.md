@@ -3,7 +3,7 @@ title: 'Exporter en images'
 type: feature
 ticket: '3'
 created: '2026-12-02'
-status: built
+status: done
 baseline_revision: 'c4005daf54ad388a91fa3e0b3c0e1a0a3dc3b925'
 route: full
 route_source: auto

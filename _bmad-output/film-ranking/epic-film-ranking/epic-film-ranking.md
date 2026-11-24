@@ -7,6 +7,7 @@ sources: ["_bmad-output/film-ranking/epic-film-ranking/prd-epic-film-ranking/prd
 companions: ["_bmad-output/film-ranking/epic-film-ranking/prd-epic-film-ranking/prd-epic-film-ranking.md"]
 after: []
 refined: true
+status: done
 risk: medium
 ---
 
