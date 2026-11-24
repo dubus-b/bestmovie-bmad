@@ -77,6 +77,8 @@ Tout est dans `frontend/src` ; rien côté `backend/`.
 
 ## Implementation Notes
 
+- 2026-12-02, à la demande de l'utilisateur : plafond de 100 duels supprimé après la revue. Budget = ⌈n·log₂n − n⌉ (47 films : 215 ; 200 films : 1 329) ; la validation de session compare au budget calculé. Ce choix remplace la mention du plafond dans le bloc gelé.
+
 ## Plan Change Log
 
 ## Review Triage Log

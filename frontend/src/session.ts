@@ -1,4 +1,4 @@
-import { MAX_DUELS, type Duel } from './duel'
+import { budgetFor, type Duel } from './duel'
 import type { Film } from './films'
 
 const KEY = 'rankingSession'
@@ -51,7 +51,7 @@ function isSession(s: any): s is Session {
   if (!s.films.every((f: any) => f && typeof f.title === 'string')) return false
   const n = s.films.length
   if (!['setup', 'duels', 'ranking'].includes(s.phase)) return false
-  if (!Number.isInteger(s.budget) || s.budget < 1 || s.budget > MAX_DUELS) return false
+  if (!Number.isInteger(s.budget) || s.budget < 1 || s.budget > budgetFor(s.films.length)) return false
   if (!Number.isInteger(s.chosen) || s.chosen < 1 || s.chosen > s.budget) return false
   if (!Array.isArray(s.duels) || s.duels.length > s.chosen) return false
   const validIdx = (i: unknown) => Number.isInteger(i) && (i as number) >= 0 && (i as number) < n

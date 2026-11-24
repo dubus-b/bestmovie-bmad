@@ -1,4 +1,3 @@
-export const MAX_DUELS = 100
 export const MIN_SLIDER = 5
 const START_RATING = 1000
 const K = 32
@@ -17,7 +16,7 @@ export interface DuelState {
 
 export function budgetFor(n: number): number {
   if (n < 2) return 0
-  return Math.min(MAX_DUELS, Math.max(1, Math.ceil(n * Math.log2(n) - n)))
+  return Math.max(1, Math.ceil(n * Math.log2(n) - n))
 }
 
 export function minBudget(budget: number): number {

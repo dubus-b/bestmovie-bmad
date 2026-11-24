@@ -25,7 +25,7 @@ Un cinéphile Letterboxd obtient un classement propre de ses films sans les dép
 - R1 (FR-01, FR-02): importer un export CSV Letterboxd, obtenir les films reconnus, et restreindre à une année de sortie.
 - R2 (FR-03): importer ses films vus depuis le lien d'un profil public ; en cas d'échec, le dire et proposer le CSV.
 - R3 (FR-04): importer une liste Letterboxd (CSV ou lien), sans filtre d'année.
-- R4 (FR-05, FR-05b): voir avant le premier duel le nombre de duels prévu, plafonné, et pouvoir le réduire avec un curseur, jusqu'à 5 duels au minimum, en voyant le nombre mis à jour et la perte de précision.
+- R4 (FR-05, FR-05b): voir avant le premier duel le nombre de duels prévu, et pouvoir le réduire avec un curseur, jusqu'à 5 duels au minimum, en voyant le nombre mis à jour et la perte de précision.
 - R5 (FR-06, FR-08): choisir le gagnant entre deux affiches, voir sa progression, annuler son dernier choix, et arrêter à tout moment pour obtenir un classement partiel.
 - R6 (FR-07, FR-07b): voir le classement complet et déplacer un film par glisser-déposer (souris ou tactile), avec annulation du dernier déplacement ; l'export reflète la correction.
 - R7 (FR-09): télécharger deux images story 9:16, une pour le top 10 et une pour le flop 10.
@@ -37,7 +37,7 @@ Un cinéphile Letterboxd obtient un classement propre de ses films sans les dép
 ## Constraints
 
 - C1: aucun stockage serveur ; l'état vit dans le navigateur.
-- C2: le nombre de duels est plafonné et annoncé avant de commencer.
+- C2: le nombre de duels est annoncé avant de commencer et réductible avec le curseur ; plus de plafond (décision du 2026-12-02).
 - C3: une liste compte au plus 200 films.
 
 ## Done when

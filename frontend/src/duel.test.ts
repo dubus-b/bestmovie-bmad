@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_DUELS, budgetFor, minBudget, moveFilm, nextPair, ranking, type Duel } from './duel'
+import { budgetFor, minBudget, moveFilm, nextPair, ranking, type Duel } from './duel'
 
 function play(count: number, chosen: number, pick: (a: number, b: number) => number): Duel[] {
   const duels: Duel[] = []
@@ -12,7 +12,7 @@ function play(count: number, chosen: number, pick: (a: number, b: number) => num
 
 describe('budget', () => {
   it('20 films : environ 67 duels', () => expect(budgetFor(20)).toBe(67))
-  it('200 films : plafonné', () => expect(budgetFor(200)).toBe(MAX_DUELS))
+  it('200 films : pas de plafond', () => expect(budgetFor(200)).toBe(Math.ceil(200 * Math.log2(200) - 200)))
   it('2 films : 1 duel, curseur fixé', () => {
     expect(budgetFor(2)).toBe(1)
     expect(minBudget(1)).toBe(1)
