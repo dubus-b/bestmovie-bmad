@@ -1,0 +1,44 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Mentionner TMDB sur le site"
+description = "Une page À propos affiche le logo TMDB et la mention exacte, accessible depuis l'accueil."
+verify = "Depuis l'accueil, un lien mène à une page qui montre le logo TMDB et « This product uses the TMDB API but is not endorsed or certified by TMDB. »."
+after = []
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Protéger le site public contre les abus"
+description = "Les imports Letterboxd et les recherches TMDB sont limités par adresse, avec un compteur partagé entre processus, et la mise en ligne refuse une configuration de développement."
+verify = "Au-delà du quota, un import est refusé avec un message clair, même servi par un autre processus ; le démarrage de production échoue si DEBUG est actif ou si SECRET_KEY est celle par défaut."
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Fiabiliser la correspondance des affiches"
+description = "Chaque film est classé sûr, à vérifier ou introuvable ; seuls les cas douteux sont montrés pour être corrigés parmi jusqu'à 5 candidats."
+verify = "Sur une liste avec un remake homonyme, un titre non latin et un film dont l'année diffère d'un an, les films sûrs passent sans écran de plus et les trois cas douteux proposent des candidats corrigeables."
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Classer par fusion et reprendre sa partie"
+description = "Le tri par fusion déterministe remplace Elo : la partie se rejoue depuis un journal, survit à un rafraîchissement, montre un classement provisoire en fourchettes et se pilote aux flèches ← →."
+verify = "Avec un oracle, le classement rendu est l'ordre connu ; annuler puis reprendre donne le même résultat ; un rafraîchissement en cours de partie garde liste, curseur et duels."
+after = []
+hitl = false
+risk = "high"
+refine = true
+plan_checkpoint = true
