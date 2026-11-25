@@ -34,7 +34,7 @@ export default function Duels({
     <section>
       <h2>Duel {duels.length + 1} sur {chosen}</h2>
       <progress value={duels.length} max={chosen} aria-label="Progression" />
-      <p>
+      <p className="status">
         {duels.length} / {chosen} duels joués
       </p>
       <div className="duel">
@@ -47,10 +47,13 @@ export default function Duels({
           </button>
         ))}
       </div>
-      <button onClick={undo} disabled={duels.length === 0}>
-        Annuler le dernier choix
-      </button>
-      <button onClick={() => onChange({ ...session, phase: 'ranking' })}>Arrêter et voir le classement</button>
+      <div className="actions">
+        <button className="ghost" onClick={undo} disabled={duels.length === 0}>
+          Annuler le dernier choix
+        </button>
+        <span className="spacer" />
+        <button onClick={() => onChange({ ...session, phase: 'ranking' })}>Arrêter et voir le classement</button>
+      </div>
     </section>
   )
 }

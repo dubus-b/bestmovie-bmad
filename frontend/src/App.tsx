@@ -71,7 +71,12 @@ export default function App() {
   if (session) {
     return (
       <main>
-        <h1>Classer mes films</h1>
+        <header className="topbar">
+          <div className="brand">
+            <span className="brand-mark" aria-hidden="true">🎬</span>
+            <h1>Classer mes films</h1>
+          </div>
+        </header>
         {session.phase === 'setup' && (
           <Setup
             session={session}
@@ -89,8 +94,14 @@ export default function App() {
 
   return (
     <main>
-      <h1>Importer mes films</h1>
-      <section>
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">🎬</span>
+          <h1>Importer mes films</h1>
+        </div>
+      </header>
+      <section className="import-grid">
+        <div className="card">
         <label>
           Fichier CSV Letterboxd
           <input
@@ -104,7 +115,10 @@ export default function App() {
             }}
           />
         </label>
+        <p className="hint">Export depuis Letterboxd : Réglages → Import &amp; Export.</p>
+        </div>
         <form
+          className="card"
           onSubmit={(e) => {
             e.preventDefault()
             void run(() => importUrl(url.trim()), true)
@@ -119,12 +133,12 @@ export default function App() {
               onChange={(e) => setUrl(e.target.value)}
             />
           </label>
-          <button type="submit" disabled={busy || !url.trim()}>
+          <button type="submit" className="primary" disabled={busy || !url.trim()}>
             Importer
           </button>
         </form>
       </section>
-      {busy && <p>Import en cours…</p>}
+      {busy && <p className="status">Import en cours…</p>}
       {error && (
         <p role="alert" className="error">
           {error}
@@ -133,9 +147,16 @@ export default function App() {
       )}
       {films && (
         <section>
-          <h2>
-            {kind === 'list' ? 'Liste' : 'Films vus'} ({shown.length})
-          </h2>
+          <div className="section-head">
+            <h2>
+              {kind === 'list' ? 'Liste' : 'Films vus'} ({shown.length})
+            </h2>
+            {shown.length >= 2 && (
+              <button className="primary" onClick={() => startRanking(shown)}>
+                Classer ces films
+              </button>
+            )}
+          </div>
           {kind === 'watched' && (
             <label>
               Année de sortie
@@ -152,9 +173,7 @@ export default function App() {
               </select>
             </label>
           )}
-          {shown.length >= 2 ? (
-            <button onClick={() => startRanking(shown)}>Classer ces films</button>
-          ) : (
+          {shown.length < 2 && (
             <p>Il faut au moins 2 films pour lancer un classement.</p>
           )}
           {shown.length === 0 ? (
@@ -164,7 +183,7 @@ export default function App() {
               {shown.map((f, i) => (
                 <li key={`${f.title}-${f.year}-${i}`}>
                   {f.poster ? (
-                    <img src={f.poster} alt={`Affiche de ${f.title}`} loading="lazy" />
+                    <img className="poster-img" src={f.poster} alt={`Affiche de ${f.title}`} loading="lazy" />
                   ) : (
                     <div className="no-poster" role="img" aria-label={`Affiche par défaut de ${f.title}`}>
                       🎬

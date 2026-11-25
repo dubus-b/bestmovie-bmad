@@ -15,7 +15,7 @@ export default function Setup({
   const min = minBudget(budget)
   const [n, setN] = useState(Math.min(Math.max(session.chosen, min), budget))
   return (
-    <section>
+    <section className="card">
       <h2>Classer {session.films.length} films</h2>
       <p>
         Prévois <strong>environ {n} duels</strong>.
@@ -39,8 +39,10 @@ export default function Setup({
           Minimum atteint : avec seulement {min} duels, le classement sera très peu précis.
         </p>
       )}
-      <button onClick={() => onStart(n)}>Commencer les duels</button>
-      <button onClick={onCancel}>Retour à l'import</button>
+      <div className="actions">
+        <button className="primary" onClick={() => onStart(n)}>Commencer les duels</button>
+        <button className="ghost" onClick={onCancel}>Retour à l'import</button>
+      </div>
     </section>
   )
 }

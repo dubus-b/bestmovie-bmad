@@ -103,12 +103,15 @@ export default function Ranking({
           Classement construit avec {duels.length} duel{duels.length > 1 ? 's' : ''} sur {chosen} prévus.
         </p>
       )}
-      <button onClick={undoMove} disabled={session.moves.length === 0}>
-        Annuler le dernier déplacement
-      </button>
-      <button onClick={() => void exportImages()} disabled={exporting}>
-        {exporting ? 'Export en cours…' : 'Exporter les images'}
-      </button>
+      <div className="actions">
+        <button className="ghost" onClick={undoMove} disabled={session.moves.length === 0}>
+          Annuler le dernier déplacement
+        </button>
+        <span className="spacer" />
+        <button className="primary" onClick={() => void exportImages()} disabled={exporting}>
+          {exporting ? 'Export en cours…' : 'Exporter les images'}
+        </button>
+      </div>
       {exportError && (
         <p role="alert" className="error">
           Export impossible, réessaie.
@@ -123,12 +126,14 @@ export default function Ranking({
           </ol>
         </SortableContext>
       </DndContext>
+      <div className="actions">
       {duels.length > 0 && session.manualOrder === null && (
-        <button onClick={() => onChange({ ...session, duels: duels.slice(0, -1), phase: 'duels', moves: [] })}>
+        <button className="ghost" onClick={() => onChange({ ...session, duels: duels.slice(0, -1), phase: 'duels', moves: [] })}>
           Annuler le dernier choix de duel
         </button>
       )}
-      <button onClick={onRestart}>Recommencer</button>
+      <button className="ghost" onClick={onRestart}>Recommencer</button>
+      </div>
     </section>
   )
 }
