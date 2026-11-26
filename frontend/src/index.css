@@ -158,3 +158,6 @@ progress::-moz-progress-bar { background: var(--primary); }
   .import-grid { grid-template-columns: 1fr; }
   .duel { gap: 8px; }
 }
+
+.site-footer { margin-top: 32px; display: flex; justify-content: center; }
+.tmdb-logo { height: 22px; width: auto; display: block; }

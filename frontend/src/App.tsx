@@ -6,6 +6,7 @@ import { budgetFor } from './duel'
 import Setup from './Setup'
 import Duels from './Duels'
 import Ranking from './Ranking'
+import About from './About'
 import { clearSession, loadSession, newSessionId, saveSession, type Session } from './session'
 
 // Échecs de lecture du profil ou de la liste : ceux-ci comptent et proposent le CSV.
@@ -20,6 +21,7 @@ export default function App() {
   const [urlFailed, setUrlFailed] = useState(false)
   const [url, setUrl] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showAbout, setShowAbout] = useState(false)
   const [session, setSessionState] = useState<Session | null>(() => loadSession())
 
   function setSession(next: Session | null) {
@@ -66,7 +68,15 @@ export default function App() {
     }
   }
 
+  const aboutLink = (
+    <footer className="site-footer">
+      <button className="ghost" onClick={() => setShowAbout(true)}>À propos</button>
+    </footer>
+  )
+
   const shown = films ? (kind === 'watched' ? filterByYear(films, year) : films) : []
+
+  if (showAbout) return <About onBack={() => setShowAbout(false)} />
 
   if (session) {
     return (
@@ -88,6 +98,7 @@ export default function App() {
         {session.phase === 'ranking' && (
           <Ranking session={session} onChange={setSession} onRestart={() => setSession(null)} />
         )}
+        {aboutLink}
       </main>
     )
   }
@@ -198,6 +209,7 @@ export default function App() {
           )}
         </section>
       )}
+      {aboutLink}
     </main>
   )
 }

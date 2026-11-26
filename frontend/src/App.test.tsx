@@ -77,3 +77,17 @@ describe('App', () => {
     expect(importFailureCount()).toBe(0)
   })
 })
+
+describe('À propos', () => {
+  it('mène de l\'accueil à la mention TMDB et revient', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'À propos' }))
+    expect(
+      screen.getByText('This product uses the TMDB API but is not endorsed or certified by TMDB.'),
+    ).toBeInTheDocument()
+    expect(screen.getByAltText('TMDB')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Retour' }))
+    expect(screen.getByRole('heading', { name: 'Importer mes films' })).toBeInTheDocument()
+  })
+})
