@@ -7,7 +7,6 @@ verify = "Depuis l'accueil, un lien mène à une page qui montre le logo TMDB et
 after = []
 hitl = false
 risk = "low"
-refine = true
 
 [[entry]]
 id = 2

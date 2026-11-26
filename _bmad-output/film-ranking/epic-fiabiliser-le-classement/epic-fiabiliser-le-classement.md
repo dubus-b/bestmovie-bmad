@@ -47,6 +47,7 @@ Une personne qui ouvre le site public obtient les bonnes affiches, peut reprendr
 - Decision: 2026-12-02 — Aperçu TMDB optionnel : seuls les films « à vérifier » et « introuvable » sont montrés (choix de la personne).
 - Decision: 2026-12-02 — nouvel epic plutôt que rouvrir `epic-film-ranking` terminé (choix de Sofia, la personne ne tranchait pas).
 - Decision: 2026-12-02 — Spotify, i18n et Redis écartés ; limitation de débit par le cache Django.
+- Decision: 2026-12-02 — story 1 (TMDB) bâtie directement depuis son entrée, sans story détaillée : petite, critère de vérification clair (choix de la personne : « lance le dev »).
 - Assumption: le curseur devient « arrêter après N duels » et le nombre annoncé suit le pire cas de la fusion.
 - Assumption: à l'arrêt, on affiche des fourchettes de rang.
 - Assumption: l'export story n'est proposé que si le top 10 et le flop 10 sont déterminés, sinon on propose de continuer les duels.
