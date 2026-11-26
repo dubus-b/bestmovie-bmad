@@ -17,7 +17,6 @@ verify = "Au-delà du quota, un import est refusé avec un message clair, même 
 after = []
 hitl = false
 risk = "medium"
-refine = true
 
 [[entry]]
 id = 3
