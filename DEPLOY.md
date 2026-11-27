@@ -18,3 +18,5 @@ Un conteneur `web` sert l'API Django et le frontend sur le port 8000 ; Redis tou
 Sans `DJANGO_SECRET_KEY` ou `DJANGO_ALLOWED_HOSTS`, le serveur refuse de démarrer et le dit dans les logs. Ne jamais committer `.env.production`.
 
 Mise à jour : `git pull` puis relancer la commande de l'étape 3.
+
+Les imports sont limités par adresse (`RATE_IMPORT`, `RATE_IMPORT_WINDOW`). Derrière ton proxy HTTPS, garde `TRUST_PROXY=1` et vérifie que le proxy ajoute bien `X-Forwarded-For` ; sans cela tout le monde partage la même adresse. Le compteur passe par le cache Redis, donc il vaut pour les deux processus.

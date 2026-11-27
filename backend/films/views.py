@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from . import profile, tmdb
+from . import profile, ratelimit, tmdb
 from .errors import ImportFailure
 from .parsing import parse_csv
 
@@ -25,8 +25,26 @@ def _fail(exc):
     return Response({"error": {"code": exc.code, "message": exc.message}}, status=exc.status)
 
 
+def _too_many(request):
+    wait = ratelimit.retry_after(request)
+    if wait is None:
+        return None
+    minutes = -(-wait // 60)
+    response = _fail(
+        ImportFailure(
+            "rate_limited",
+            f"Trop d'imports en peu de temps. Réessaie dans {minutes} minute{'s' if minutes > 1 else ''}.",
+            429,
+        )
+    )
+    response["Retry-After"] = str(wait)
+    return response
+
+
 class ImportCsvView(APIView):
     def post(self, request):
+        if (limited := _too_many(request)) is not None:
+            return limited
         upload = request.FILES.get("file")
         if upload is None:
             return _fail(ImportFailure("bad_csv", "Aucun fichier reçu."))
@@ -39,6 +57,8 @@ class ImportCsvView(APIView):
 
 class ImportUrlView(APIView):
     def post(self, request):
+        if (limited := _too_many(request)) is not None:
+            return limited
         data = request.data
         url = data.get("url", "") if hasattr(data, "get") else ""
         try:

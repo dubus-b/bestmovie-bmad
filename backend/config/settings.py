@@ -27,6 +27,8 @@ else:
         raise ImproperlyConfigured(
             "DJANGO_SECRET_KEY est obligatoire quand DJANGO_DEBUG n'est pas à 1."
         )
+    if SECRET_KEY in {"dev-only-not-a-secret", "change-me"}:
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY est une valeur d'exemple : génère une vraie clé.")
     if not ALLOWED_HOSTS:
         raise ImproperlyConfigured(
             "DJANGO_ALLOWED_HOSTS est obligatoire quand DJANGO_DEBUG n'est pas à 1."
@@ -69,6 +71,12 @@ REST_FRAMEWORK = {
 
 # Secret TMDB : variable d'environnement uniquement.
 TMDB_TOKEN = os.environ.get("TMDB_TOKEN", "")
+
+# Limitation des imports par adresse (0 = illimité). TRUST_PROXY=1 uniquement derrière un proxy de
+# confiance : l'adresse est alors lue dans X-Forwarded-For, sinon elle pourrait être falsifiée.
+RATE_IMPORT = int(os.environ.get("RATE_IMPORT", "10"))
+RATE_IMPORT_WINDOW = int(os.environ.get("RATE_IMPORT_WINDOW", "600"))
+TRUST_PROXY = os.environ.get("TRUST_PROXY", "0") == "1"
 
 # Cache de réponses externes (TMDB, pages Letterboxd) uniquement, durée courte.
 POSTER_CACHE_SECONDS = 24 * 3600

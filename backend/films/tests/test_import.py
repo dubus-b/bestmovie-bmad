@@ -57,6 +57,9 @@ class ParsingTests(SimpleTestCase):
 
 @mock.patch("films.views.tmdb.lookup", side_effect=fake_lookup)
 class CsvViewTests(SimpleTestCase):
+    def setUp(self):
+        cache.clear()
+
     def post(self, content):
         f = SimpleUploadedFile("x.csv", content)
         return self.client.post("/api/import/csv", {"file": f})
@@ -184,3 +187,46 @@ class TmdbTests(SimpleTestCase):
     @override_settings(TMDB_TOKEN="")
     def test_no_token(self):
         self.assertIsNone(tmdb.lookup("Heat", 1995)["poster"])
+
+
+@mock.patch("films.views.tmdb.lookup", side_effect=fake_lookup)
+@override_settings(RATE_IMPORT=2, RATE_IMPORT_WINDOW=600, TRUST_PROXY=False)
+class RateLimitTests(SimpleTestCase):
+    def setUp(self):
+        cache.clear()
+
+    def post_csv(self, **extra):
+        f = SimpleUploadedFile("x.csv", WATCHED.encode())
+        return self.client.post("/api/import/csv", {"file": f}, **extra)
+
+    def test_refuses_beyond_quota_with_clear_message(self, _):
+        self.assertEqual(self.post_csv().status_code, 200)
+        self.assertEqual(self.post_csv().status_code, 200)
+        r = self.post_csv()
+        self.assertEqual(r.status_code, 429)
+        self.assertEqual(r.json()["error"]["code"], "rate_limited")
+        self.assertIn("Réessaie dans", r.json()["error"]["message"])
+        self.assertTrue(int(r["Retry-After"]) > 0)
+
+    def test_url_route_shares_the_quota(self, _):
+        self.post_csv()
+        self.post_csv()
+        r = self.client.post("/api/import/url", {"url": "https://letterboxd.com/x/"}, content_type="application/json")
+        self.assertEqual(r.status_code, 429)
+
+    def test_other_address_has_its_own_quota(self, _):
+        for _i in range(3):
+            self.post_csv(REMOTE_ADDR="1.1.1.1")
+        self.assertEqual(self.post_csv(REMOTE_ADDR="2.2.2.2").status_code, 200)
+
+    @override_settings(TRUST_PROXY=True)
+    def test_behind_proxy_uses_forwarded_address(self, _):
+        for _i in range(3):
+            self.post_csv(HTTP_X_FORWARDED_FOR="9.9.9.9, 3.3.3.3")
+        self.assertEqual(self.post_csv(HTTP_X_FORWARDED_FOR="9.9.9.9, 4.4.4.4").status_code, 200)
+        self.assertEqual(self.post_csv(HTTP_X_FORWARDED_FOR="9.9.9.9, 3.3.3.3").status_code, 429)
+
+    @override_settings(RATE_IMPORT=0)
+    def test_zero_means_unlimited(self, _):
+        for _i in range(5):
+            self.assertEqual(self.post_csv().status_code, 200)
