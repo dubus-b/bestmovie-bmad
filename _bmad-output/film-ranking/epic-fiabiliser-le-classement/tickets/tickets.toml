@@ -27,7 +27,6 @@ verify = "Sur une liste avec un remake homonyme, un titre non latin et un film d
 after = []
 hitl = false
 risk = "medium"
-refine = true
 
 [[entry]]
 id = 4
