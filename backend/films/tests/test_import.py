@@ -18,8 +18,8 @@ LIST = (
 
 def fake_lookup(title, year):
     if title == "Alien":
-        return {"poster": None, "year": year}
-    return {"poster": "http://img/" + title, "year": year}
+        return {"poster": None, "year": year, "status": "introuvable", "candidates": []}
+    return {"poster": "http://img/" + title, "year": year, "status": "sur", "candidates": []}
 
 
 class ParsingTests(SimpleTestCase):
@@ -169,7 +169,7 @@ class TmdbTests(SimpleTestCase):
         cache.clear()
 
     def test_poster_and_cache(self):
-        resp = mock.Mock(json=lambda: {"results": [{"poster_path": "/p.jpg", "release_date": "1995-12-15"}]})
+        resp = mock.Mock(json=lambda: {"results": [{"id": 1, "title": "Heat", "poster_path": "/p.jpg", "release_date": "1995-12-15"}]})
         with mock.patch("films.tmdb.requests.get", return_value=resp) as get:
             a = tmdb.lookup("Heat", 1995)
             b = tmdb.lookup("Heat", 1995)

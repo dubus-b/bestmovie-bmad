@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { ImportError, importCsv, importUrl } from './api'
-import { availableYears, filterByYear, type Film, type Kind } from './films'
+import { applyCandidate, availableYears, filterByYear, type Candidate, type Film, type Kind } from './films'
 import { recordImportFailure } from './metrics'
 import { budgetFor } from './duel'
 import Setup from './Setup'
 import Duels from './Duels'
 import Ranking from './Ranking'
 import About from './About'
+import Verify from './Verify'
 import { clearSession, loadSession, newSessionId, saveSession, type Session } from './session'
 
 // Échecs de lecture du profil ou de la liste : ceux-ci comptent et proposent le CSV.
@@ -66,6 +67,10 @@ export default function App() {
     } finally {
       setBusy(false)
     }
+  }
+
+  function choose(film: Film, candidate: Candidate) {
+    setFilms((all) => (all ? all.map((f) => (f === film ? applyCandidate(f, candidate) : f)) : all))
   }
 
   const aboutLink = (
@@ -184,6 +189,7 @@ export default function App() {
               </select>
             </label>
           )}
+          <Verify films={shown} onChoose={choose} />
           {shown.length < 2 && (
             <p>Il faut au moins 2 films pour lancer un classement.</p>
           )}

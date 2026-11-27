@@ -161,3 +161,8 @@ progress::-moz-progress-bar { background: var(--primary); }
 
 .site-footer { margin-top: 32px; display: flex; justify-content: center; }
 .tmdb-logo { height: 22px; width: auto; display: block; }
+
+.verify-film { margin-top: 16px; }
+.candidates { display: flex; gap: 12px; flex-wrap: wrap; list-style: none; padding: 0; margin: 8px 0 0; }
+.candidate { display: flex; flex-direction: column; gap: 6px; width: 110px; padding: 6px; text-align: left; font-size: 12px; }
+.candidate .poster-img, .candidate .no-poster { width: 100%; }

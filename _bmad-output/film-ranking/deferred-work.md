@@ -13,3 +13,10 @@
 - source_plan: `_bmad-output/film-ranking/epic-film-ranking/tickets/story-exporter-en-images-plan.md`
   summary: Tester le dessin des images (canvas) et rendre le téléchargement robuste si le navigateur bloque deux téléchargements enchaînés.
   evidence: jsdom ne simule pas le canvas ; le risque de blocage Safari/Chrome après un chargement d'affiches lent n'a pas été vérifié.
+
+- source_plan: `_bmad-output/film-ranking/epic-fiabiliser-le-classement/tickets/story-fiabiliser-la-correspondance-des-affiches-plan.md`
+  summary: Ajouter une recherche TMDB manuelle (endpoint limité par adresse) pour corriger un film « introuvable ».
+  evidence: les films « introuvable » gardent l'affiche par défaut et n'ont aucun candidat ; aucun moyen de les corriger sans nouvel endpoint.
+- source_plan: `_bmad-output/film-ranking/epic-fiabiliser-le-classement/tickets/story-fiabiliser-la-correspondance-des-affiches-plan.md`
+  summary: Le choix d'un candidat n'est pas conservé après « Retour à l'import » ni après un rafraîchissement avant « Classer ces films ».
+  evidence: `films` vit dans l'état de `App` et n'est enregistré dans la session qu'au clic sur « Classer ces films ».

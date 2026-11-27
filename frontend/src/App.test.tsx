@@ -91,3 +91,27 @@ describe('À propos', () => {
     expect(screen.getByRole('heading', { name: 'Importer mes films' })).toBeInTheDocument()
   })
 })
+
+describe('À vérifier', () => {
+  it('remplace l\'affiche du film par le candidat choisi', async () => {
+    const user = userEvent.setup()
+    mockFetch(200, {
+      kind: 'list',
+      films: [
+        { title: 'Annette', year: 2020, poster: 'http://x/old.jpg', status: 'a_verifier',
+          candidates: [{ id: 6, title: 'Annette', year: 2021, poster: 'http://x/new.jpg' }] },
+        { title: 'Heat', year: 1995, poster: 'http://x/heat.jpg', status: 'sur', candidates: [] },
+      ],
+    })
+    render(<App />)
+    await user.type(screen.getByLabelText(/Lien de profil/), 'https://letterboxd.com/x/list/y/')
+    await user.click(screen.getByRole('button', { name: 'Importer' }))
+    expect(await screen.findByRole('heading', { name: 'À vérifier (1)' })).toBeInTheDocument()
+    expect(screen.getAllByRole('img', { name: /Affiche de/ })).toHaveLength(2)
+    await user.click(screen.getByRole('button', { name: /Choisir Annette \(2021\)/ }))
+    expect(screen.queryByRole('heading', { name: /À vérifier/ })).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByAltText('Affiche de Annette')).toHaveAttribute('src', 'http://x/new.jpg'),
+    )
+  })
+})

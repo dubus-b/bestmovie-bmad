@@ -12,7 +12,13 @@ def enrich(films):
     with ThreadPoolExecutor(max_workers=8) as pool:
         infos = list(pool.map(lambda f: tmdb.lookup(f["title"], f["year"]), films))
     return [
-        {"title": f["title"], "year": info["year"], "poster": info["poster"]}
+        {
+            "title": f["title"],
+            "year": info["year"],
+            "poster": info["poster"],
+            "status": info["status"],
+            "candidates": info["candidates"],
+        }
         for f, info in zip(films, infos)
     ]
 
