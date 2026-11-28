@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { importDuration, splitTopFlop } from './exportImages'
 import { getExports, recordExport } from './metrics'
-import { moveFilm, ranking } from './duel'
+import { moveFilm } from './ranking/budget'
+import { answer, newGame, step } from './ranking/mergeSort'
 import type { Film } from './films'
 
 const films = (n: number): Film[] =>
@@ -51,11 +52,17 @@ describe('splitTopFlop', () => {
     expect(flop[flop.length - 1].film.title).toBe('F18')
   })
 
-  it('classement partiel : suit le classement des duels joués', () => {
-    const duels = [{ a: 0, b: 1, winner: 1 }]
-    const order = ranking({ count: 4, duels })
-    const { top } = splitTopFlop(films(4), order)
-    expect(top[0].film.title).toBe('F1')
+  it('classement par fusion : suit l\'ordre rendu par le tri', () => {
+    let g = newGame(4, 5)
+    for (;;) {
+      const s = step(g)
+      if (s.done) {
+        const { top } = splitTopFlop(films(4), [...s.ranking])
+        expect(top[0].film.title).toBe(`F${s.ranking[0]}`)
+        return
+      }
+      g = answer(g, Math.max(s.pair[0], s.pair[1])) // le plus grand indice gagne
+    }
   })
 })
 

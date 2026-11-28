@@ -15,12 +15,15 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useState } from 'react'
-import { moveFilm, ranking } from './duel'
 import { download, importDuration, renderImages } from './exportImages'
 import { recordExport } from './metrics'
 import type { Film } from './films'
 import Poster from './Poster'
-import type { Session } from './session'
+import Provisional from './Provisional'
+import { moveFilm } from './ranking/budget'
+import { gameOf, step } from './ranking/mergeSort'
+import { orderForExport, provisoire, topFlopReady } from './ranking/provisional'
+import { maxDuels, type Session } from './session'
 
 function Row({ id, rank, film }: { id: number; rank: number; film: Film }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -55,9 +58,12 @@ export default function Ranking({
   onChange: (s: Session) => void
   onRestart: () => void
 }) {
-  const { films, duels, chosen } = session
-  const order = session.manualOrder ?? ranking({ count: films.length, duels })
-  const partial = duels.length < chosen
+  const { films, journal, chosen } = session
+  const game = gameOf(films.length, session.seed, journal)
+  const current = step(game)
+  const complete = current.done
+  const order = complete ? (session.manualOrder ?? [...current.ranking]) : orderForExport(game)
+  const canExport = complete || topFlopReady(game)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(false)
   const sensors = useSensors(
@@ -66,7 +72,7 @@ export default function Ranking({
   )
 
   function onDragEnd({ active, over }: DragEndEvent) {
-    if (!over || active.id === over.id) return
+    if (!complete || !over || active.id === over.id) return
     const ids = order.map(String)
     const next = moveFilm(order, ids.indexOf(String(active.id)), ids.indexOf(String(over.id)))
     onChange({ ...session, manualOrder: next, moves: [...session.moves, order] })
@@ -95,44 +101,63 @@ export default function Ranking({
     onChange({ ...session, manualOrder: previous, moves: rest })
   }
 
+  const resume = () => onChange({ ...session, phase: 'duels', chosen: maxDuels(session) })
+
   return (
     <section>
-      <h2>{partial ? 'Classement partiel' : 'Classement complet'}</h2>
-      {partial && (
+      <h2>{complete ? 'Classement complet' : 'Classement partiel'}</h2>
+      {!complete && (
         <p>
-          Classement construit avec {duels.length} duel{duels.length > 1 ? 's' : ''} sur {chosen} prévus.
+          Classement construit avec {journal.length} duel{journal.length > 1 ? 's' : ''} sur {chosen} prévus : certains
+          films n'ont qu'une fourchette de rangs.
         </p>
       )}
       <div className="actions">
-        <button className="ghost" onClick={undoMove} disabled={session.moves.length === 0}>
-          Annuler le dernier déplacement
-        </button>
+        {complete ? (
+          <button className="ghost" onClick={undoMove} disabled={session.moves.length === 0}>
+            Annuler le dernier déplacement
+          </button>
+        ) : (
+          <button className="primary" onClick={resume}>Reprendre les duels</button>
+        )}
         <span className="spacer" />
-        <button className="primary" onClick={() => void exportImages()} disabled={exporting}>
+        <button className="primary" onClick={() => void exportImages()} disabled={exporting || !canExport}>
           {exporting ? 'Export en cours…' : 'Exporter les images'}
         </button>
       </div>
+      {!canExport && (
+        <p role="note">
+          L'export attend que le top 10 et le flop 10 soient déterminés : continue les duels pour les départager.
+        </p>
+      )}
       {exportError && (
         <p role="alert" className="error">
           Export impossible, réessaie.
         </p>
       )}
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-        <SortableContext items={order.map(String)} strategy={verticalListSortingStrategy}>
-          <ol className="ranking">
-            {order.map((id, i) => (
-              <Row key={id} id={id} rank={i + 1} film={films[id]} />
-            ))}
-          </ol>
-        </SortableContext>
-      </DndContext>
-      <div className="actions">
-      {duels.length > 0 && session.manualOrder === null && (
-        <button className="ghost" onClick={() => onChange({ ...session, duels: duels.slice(0, -1), phase: 'duels', moves: [] })}>
-          Annuler le dernier choix de duel
-        </button>
+      {complete ? (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <SortableContext items={order.map(String)} strategy={verticalListSortingStrategy}>
+            <ol className="ranking">
+              {order.map((id, i) => (
+                <Row key={id} id={id} rank={i + 1} film={films[id]} />
+              ))}
+            </ol>
+          </SortableContext>
+        </DndContext>
+      ) : (
+        <Provisional films={films} provisoire={provisoire(game)} />
       )}
-      <button className="ghost" onClick={onRestart}>Recommencer</button>
+      <div className="actions">
+        {complete && journal.length > 0 && session.manualOrder === null && (
+          <button
+            className="ghost"
+            onClick={() => onChange({ ...session, journal: journal.slice(0, -1), phase: 'duels', moves: [] })}
+          >
+            Annuler le dernier choix de duel
+          </button>
+        )}
+        <button className="ghost" onClick={onRestart}>Recommencer</button>
       </div>
     </section>
   )

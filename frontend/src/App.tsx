@@ -2,13 +2,12 @@ import { useState } from 'react'
 import { ImportError, importCsv, importUrl } from './api'
 import { applyCandidate, availableYears, filterByYear, type Candidate, type Film, type Kind } from './films'
 import { recordImportFailure } from './metrics'
-import { budgetFor } from './duel'
 import Setup from './Setup'
 import Duels from './Duels'
 import Ranking from './Ranking'
 import About from './About'
 import Verify from './Verify'
-import { clearSession, loadSession, newSessionId, saveSession, type Session } from './session'
+import { clearSession, loadSession, maxDuels, newSeed, newSessionId, saveSession, type Session } from './session'
 
 // Échecs de lecture du profil ou de la liste : ceux-ci comptent et proposent le CSV.
 const READ_FAILURES = new Set(['private', 'not_found', 'unreadable', 'unreachable'])
@@ -23,7 +22,9 @@ export default function App() {
   const [url, setUrl] = useState('')
   const [busy, setBusy] = useState(false)
   const [showAbout, setShowAbout] = useState(false)
-  const [session, setSessionState] = useState<Session | null>(() => loadSession())
+  const [loaded] = useState(loadSession)
+  const [session, setSessionState] = useState<Session | null>(loaded.session)
+  const [discarded, setDiscarded] = useState(loaded.discarded)
 
   function setSession(next: Session | null) {
     if (next) saveSession(next)
@@ -32,13 +33,12 @@ export default function App() {
   }
 
   function startRanking(list: Film[]) {
-    const budget = budgetFor(list.length)
     setSession({
       id: newSessionId(),
       films: list,
-      budget,
-      chosen: budget,
-      duels: [],
+      seed: newSeed(),
+      chosen: maxDuels({ films: list }),
+      journal: [],
       phase: 'setup',
       manualOrder: null,
       moves: [],
@@ -49,6 +49,7 @@ export default function App() {
   async function run(task: () => ReturnType<typeof importCsv>, isUrl: boolean) {
     setBusy(true)
     setError(null)
+    setDiscarded(false)
     setUrlFailed(false)
     try {
       const result = await task()
@@ -95,7 +96,8 @@ export default function App() {
         {session.phase === 'setup' && (
           <Setup
             session={session}
-            onStart={(chosen) => setSession({ ...session, chosen, phase: 'duels' })}
+            onChoose={(chosen) => setSession({ ...session, chosen })}
+            onStart={() => setSession({ ...session, phase: 'duels' })}
             onCancel={() => setSession(null)}
           />
         )}
@@ -154,6 +156,11 @@ export default function App() {
           </button>
         </form>
       </section>
+      {discarded && (
+        <p role="status" className="hint">
+          Ta partie enregistrée n'a pas pu être reprise. Tu peux en commencer une nouvelle.
+        </p>
+      )}
       {busy && <p className="status">Import en cours…</p>}
       {error && (
         <p role="alert" className="error">
