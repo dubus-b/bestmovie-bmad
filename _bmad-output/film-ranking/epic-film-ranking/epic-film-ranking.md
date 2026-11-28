@@ -70,3 +70,4 @@ Un cinéphile Letterboxd obtient un classement propre de ses films sans les dép
 - Decision: 2026-12-02 — export en deux images (top 10, flop 10).
 - Decision: 2026-12-02 — affiches via l'API TMDB gratuite ; la personne fournit le token.
 - Parked: R8 (lien partageable, FR-10) — repoussé, sans suite avant demande ; C1 reste valable.
+- Decision: 2026-12-02 — R4 à R7 et C2 sont révisés par le tri par fusion : voir le PRD à jour et `epic-fiabiliser-le-classement`. Cet epic est terminé et reste tel que livré (Elo).
