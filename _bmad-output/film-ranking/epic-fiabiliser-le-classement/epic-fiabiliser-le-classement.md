@@ -50,7 +50,7 @@ Une personne qui ouvre le site public obtient les bonnes affiches, peut reprendr
 - Decision: 2026-12-02 — story 1 (TMDB) bâtie directement depuis son entrée, sans story détaillée : petite, critère de vérification clair (choix de la personne : « lance le dev »).
 - Decision: 2026-12-02 — story 2 (abus) bâtie directement depuis son entrée ; les choix de quotas sont posés par le plan de build (choix de la personne : « ok » au lancement).
 - Decision: 2026-12-02 — story 3 (correspondance TMDB) bâtie directement depuis son entrée (choix de la personne : « lance la story 3 »).
-- Assumption: le curseur devient « arrêter après N duels » et le nombre annoncé suit le pire cas de la fusion.
-- Assumption: à l'arrêt, on affiche des fourchettes de rang.
-- Assumption: l'export story n'est proposé que si le top 10 et le flop 10 sont déterminés, sinon on propose de continuer les duels.
-- Open question: que montrer quand on arrête tôt et que le top ou le flop n'est pas déterminé (John, dans le PRD).
+- Decision: 2026-12-02 — le curseur devient « arrêter après N duels » (5 au minimum, sans plafond) et le nombre annoncé suit le pire cas de la fusion.
+- Decision: 2026-12-02 — à l'arrêt, on affiche des fourchettes de rang et les films jamais comparés.
+- Decision: 2026-12-02 — l'export en images n'est proposé que si le top 10 et le flop 10 sont déterminés, sinon on propose de continuer les duels.
+- Decision: 2026-12-02 — PRD de l'epic mis à jour par John (FR-05 à FR-09, nouveaux FR-12 et FR-13).
