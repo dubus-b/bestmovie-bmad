@@ -230,3 +230,13 @@ class RateLimitTests(SimpleTestCase):
     def test_zero_means_unlimited(self, _):
         for _i in range(5):
             self.assertEqual(self.post_csv().status_code, 200)
+
+
+@mock.patch("films.views.tmdb.lookup", side_effect=fake_lookup)
+@override_settings(RATE_IMPORT=2, RATE_IMPORT_WINDOW=600)
+class RateLimitCacheDownTests(SimpleTestCase):
+    def test_cache_down_lets_requests_through(self, _):
+        with mock.patch("films.ratelimit.cache.incr", return_value=None):
+            for _i in range(5):
+                r = self.client.post("/api/import/csv", {"file": SimpleUploadedFile("x.csv", WATCHED.encode())})
+                self.assertEqual(r.status_code, 200)

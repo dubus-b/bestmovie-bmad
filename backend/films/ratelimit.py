@@ -30,6 +30,8 @@ def retry_after(request, group="import"):
     except ValueError:  # la clé a expiré entre add et incr
         cache.set(key, 1, window)
         count = 1
-    if count <= limit:
+    if count is None or count <= limit:
+        # count est None quand le cache est en panne (Redis coupé, erreurs ignorées) : on laisse
+        # passer, le site reste utilisable sans limitation plutôt que de répondre 500.
         return None
     return max(1, int(window - now % window))
